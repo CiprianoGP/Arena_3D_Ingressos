@@ -1,0 +1,19 @@
+# ambiente e segredos (nunca vão para o GitHub)
+.venv/
+venv/
+.env
+.segredo
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

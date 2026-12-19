@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arena Planalto: ingressos em 3D</title>
+  <meta name="description" content="Escolha seu lugar girando o estádio em 3D e veja o campo da sua cadeira antes de comprar. Projeto de portfólio com dados fictícios.">
+  <meta name="theme-color" content="#0a1020">
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three/three.module.js", "three/addons/": "./js/vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="palco" tabindex="0"
+          aria-label="Estádio em 3D. Arraste para girar e clique numa cadeira para escolher. Quem prefere o teclado pode usar o painel ao lado."></canvas>
+  <div id="rotulos"></div>
+
+  <div id="carregando" role="status">
+    <span class="carregando-marca">Arena Planalto</span>
+    <span id="carregando-texto">Montando o estádio…</span>
+  </div>
+
+  <header class="topo vidro">
+    <a class="marca" href="./" aria-label="Arena Planalto, início">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><ellipse cx="16" cy="16" rx="14" ry="10" fill="none" stroke="currentColor" stroke-width="2.4"/><ellipse cx="16" cy="16" rx="7" ry="4.2" fill="currentColor" opacity=".35"/></svg>
+      <span>Arena Planalto</span>
+    </a>
+    <div class="campo-evento">
+      <label for="evento">Jogo</label>
+      <select id="evento"></select>
+    </div>
+    <div class="conta">
+      <button id="btn-conta" class="btn-vidro" type="button">Entrar</button>
+      <div id="menu-conta" class="menu-conta vidro" hidden>
+        <button type="button" id="menu-ingressos">Meus ingressos</button>
+        <button type="button" id="menu-sair">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="modos vidro" aria-label="Como ver o estádio">
+    <button type="button" data-modo="orbita" aria-pressed="true">Órbita 3D</button>
+    <button type="button" data-modo="planta" aria-pressed="false">Planta</button>
+    <button type="button" data-modo="assento" aria-pressed="false" id="modo-assento" disabled
+            title="Escolha uma cadeira para ver o campo de lá">Do meu lugar</button>
+  </nav>
+
+  <div id="barra-assento" class="barra-assento vidro" hidden>
+    <button type="button" id="assento-anterior" class="btn-vidro" aria-label="Lugar anterior">‹</button>
+    <div class="barra-assento-texto">
+      <strong id="assento-nome"></strong>
+      <span id="assento-preco"></span>
+      <small>Arraste para olhar em volta. Role para aproximar.</small>
+    </div>
+    <button type="button" id="assento-proximo" class="btn-vidro" aria-label="Próximo lugar">›</button>
+    <button type="button" id="assento-trocar" class="btn-vidro btn-destaque">Trocar lugar</button>
+  </div>
+
+  <div id="dica" class="dica vidro" role="tooltip" hidden></div>
+
+  <aside id="painel" class="painel" aria-label="Seus ingressos">
+    <section class="cartao cartao-jogo">
+      <p class="jogo-data" id="jogo-data"></p>
+      <h2 class="jogo-titulo" id="jogo-titulo"></h2>
+      <p class="jogo-local" id="jogo-local"></p>
+      <div class="lote" id="lote">
+        <div class="lote-linha"><span class="lote-nome" id="lote-nome"></span><span class="lote-aviso" id="lote-aviso"></span></div>
+        <div class="barra" aria-hidden="true"><i id="lote-barra"></i></div>
+      </div>
+    </section>
+
+    <section class="cartao cartao-pedido">
+      <div id="aviso-reserva" class="aviso-reserva" hidden>
+        <span>Lugares guardados por <b id="aviso-tempo">--:--</b></span>
+        <button type="button" id="btn-continuar" class="btn-sec">Continuar</button>
+      </div>
+
+      <h3 class="titulo-bloco">Seus lugares</h3>
+      <ul id="lista-lugares" class="lugares"></ul>
+      <p id="vazio-lugares" class="vazio">Clique numa cadeira no estádio (até 6) ou use a escolha abaixo.</p>
+
+      <form id="form-juntos" class="juntos">
+        <h3 class="titulo-bloco">Lugares juntos</h3>
+        <div class="juntos-campos">
+          <label>Quantos
+            <select id="juntos-qtd"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+          </label>
+          <label class="juntos-setor">Setor
+            <select id="juntos-setor"></select>
+          </label>
+        </div>
+        <button type="submit" class="btn-sec">Escolher os melhores lugares</button>
+      </form>
+
+      <div class="total"><span>Total</span><strong id="total">R$ 0,00</strong></div>
+      <button type="button" id="btn-reservar" class="btn-principal" disabled>Escolha seus lugares</button>
+      <small class="nota" id="nota-reserva"></small>
+
+      <ul class="legenda" id="legenda" aria-label="Categorias de preço"></ul>
+    </section>
+  </aside>
+
+  <dialog id="dlg-conta" class="dialogo" aria-labelledby="conta-titulo">
+    <form method="dialog" class="dialogo-fechar"><button aria-label="Fechar">×</button></form>
+    <h2 id="conta-titulo">Entrar para reservar</h2>
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" id="aba-entrar" aria-selected="true" aria-controls="form-entrar">Já tenho conta</button>
+      <button type="button" role="tab" id="aba-cadastro" aria-selected="false" aria-controls="form-cadastro">Criar conta</button>
+    </div>
+    <form id="form-entrar" class="form" role="tabpanel" aria-labelledby="aba-entrar">
+      <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+      <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+      <p class="erro" role="alert" data-erro></p>
+      <button class="btn-principal" type="submit">Entrar</button>
+    </form>
+    <form id="form-cadastro" class="form" role="tabpanel" aria-labelledby="aba-cadastro" hidden>
+      <label>Nome<input name="nome" autocomplete="name" required minlength="2" maxlength="80"></label>
+      <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+      <label>Senha<input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+        <small>Mínimo de 8 caracteres.</small></label>
+      <p class="erro" role="alert" data-erro></p>
+      <button class="btn-principal" type="submit">Criar conta</button>
+    </form>
+    <p class="aviso-demo">Projeto de portfólio: os jogos, preços e vendas são fictícios e o pagamento é simulado.</p>
+  </dialog>
+
+  <dialog id="dlg-pagar" class="dialogo dialogo-largo" aria-labelledby="pagar-titulo">
+    <form method="dialog" class="dialogo-fechar"><button aria-label="Fechar">×</button></form>
+    <div id="pagar-conteudo"></div>
+  </dialog>
+
+  <dialog id="dlg-meus" class="dialogo dialogo-largo" aria-labelledby="meus-titulo">
+    <form method="dialog" class="dialogo-fechar"><button aria-label="Fechar">×</button></form>
+    <h2 id="meus-titulo">Meus ingressos</h2>
+    <div id="meus-conteudo"></div>
+  </dialog>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+  <noscript><p style="position:fixed;inset:auto 16px 16px;color:#fff">Este site precisa de JavaScript para mostrar o estádio em 3D.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,64 @@
+erDiagram
+    usuarios  ||--o{ reservas  : faz
+    eventos   ||--o{ reservas  : "e sobre"
+    eventos   ||--|{ lotes     : "tem 3"
+    reservas  ||--|{ ingressos : contem
+    eventos   ||--o{ ingressos : "vende"
+    lotes     ||--o{ ingressos : "preco do"
+    assentos  ||--o{ ingressos : "ocupado por"
+    setores   ||--|{ assentos  : tem
+    categorias ||--o{ setores  : "define preco"
+
+    usuarios {
+        int id PK
+        string nome
+        string email UK
+        string senha_hash
+    }
+    eventos {
+        int id PK
+        string titulo
+        datetime data_hora
+        string local
+    }
+    lotes {
+        int id PK
+        int evento_id FK
+        int ordem
+        int multiplicador_pct
+        int quantidade
+    }
+    categorias {
+        string id PK
+        string nome
+        int preco_base_centavos
+    }
+    setores {
+        int id PK
+        string codigo UK
+        string categoria_id FK
+        int total
+    }
+    assentos {
+        int id PK
+        int setor_id FK
+        int fila
+        int numero
+    }
+    reservas {
+        int id PK
+        string codigo UK
+        int usuario_id FK
+        int evento_id FK
+        string status
+        int total_centavos
+        datetime expira_em
+    }
+    ingressos {
+        int id PK
+        int reserva_id FK
+        int evento_id FK
+        int assento_id FK
+        int lote_id FK
+        int preco_centavos
+    }
